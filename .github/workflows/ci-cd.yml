@@ -1,0 +1,113 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  # Job for API Gateway
+  api-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: api-gateway/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: api-gateway
+      - name: Run tests
+        run: npm test
+        working-directory: api-gateway
+      - name: Build Docker image
+        run: docker build -t api-gateway:latest .
+        working-directory: api-gateway
+
+  # Job for Auth Service
+  auth-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: auth-service/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: auth-service
+      - name: Run tests
+        run: npm test
+        working-directory: auth-service
+      - name: Build Docker image
+        run: docker build -t auth-service:latest .
+        working-directory: auth-service
+
+  # Job for Order Service
+  order-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: order-service/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: order-service
+      - name: Run tests
+        run: npm test
+        working-directory: order-service
+      - name: Build Docker image
+        run: docker build -t order-service:latest .
+        working-directory: order-service
+
+  # Job for Notification Service
+  notification-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: notification-service/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: notification-service
+      - name: Run tests
+        run: npm test
+        working-directory: notification-service
+      - name: Build Docker image
+        run: docker build -t notification-service:latest .
+        working-directory: notification-service
+
+  # Job for Product Service
+  product-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: product-service/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: product-service
+      - name: Run tests
+        run: npm test
+        working-directory: product-service
+      - name: Build Docker image
+        run: docker build -t product-service:latest .
+        working-directory: product-service

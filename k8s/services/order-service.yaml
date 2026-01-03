@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+        version: v1
+    spec:
+      containers:
+      - name: order-service
+        image: order-service:latest # Replace with actual image tag
+        ports:
+        - containerPort: 3002
+        envFrom:
+        - configMapRef:
+            name: microservices-config
+        - secretRef:
+            name: microservices-secrets
+        env:
+        - name: MONGO_URI
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: MONGO_URI_ORDER
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: microservices
+spec:
+  ports:
+  - name: http
+    port: 3002
+    targetPort: 3002
+  selector:
+    app: order-service

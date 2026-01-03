@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Test Client</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #1e293b;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            max-width: 600px;
+        }
+        h1 {
+            margin-top: 0;
+            color: #38bdf8;
+            text-align: center;
+        }
+        #notifications {
+            margin-top: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #0f172a;
+        }
+        .notification {
+            padding: 0.75rem;
+            border-bottom: 1px solid #334155;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .notification:last-child {
+            border-bottom: none;
+        }
+        .notification-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        .notification-content {
+            margin-top: 0.25rem;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .status {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        .status-connected { color: #10b981; }
+        .status-disconnected { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Real-time Notifications</h1>
+        <div id="status" class="status status-disconnected">Disconnected</div>
+        <div id="notifications">
+            <div class="notification">Waiting for notifications...</div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        const statusEl = document.getElementById('status');
+        const notificationsEl = document.getElementById('notifications');
+
+        socket.on('connect', () => {
+            statusEl.textContent = 'Connected';
+            statusEl.className = 'status status-connected';
+            console.log('Connected to WebSocket server');
+        });
+
+        socket.on('disconnect', () => {
+            statusEl.textContent = 'Disconnected';
+            statusEl.className = 'status status-disconnected';
+            console.log('Disconnected from WebSocket server');
+        });
+
+        socket.on('order_notification', (data) => {
+            console.log('Received notification:', data);
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            
+            const time = new Date().toLocaleTimeString();
+            notification.innerHTML = `
+                <div class="notification-time">${time}</div>
+                <div class="notification-content">
+                    <strong>New Order Created!</strong><br>
+                    Order ID: ${data.orderId}<br>
+                    User ID: ${data.userId}<br>
+                    Product ID: ${data.productId}<br>
+                    Quantity: ${data.quantity}
+                </div>
+            `;
+            
+            if (notificationsEl.children[0] && notificationsEl.children[0].textContent === 'Waiting for notifications...') {
+                notificationsEl.innerHTML = '';
+            }
+            
+            notificationsEl.prepend(notification);
+        });
+    </script>
+</body>
+</html>

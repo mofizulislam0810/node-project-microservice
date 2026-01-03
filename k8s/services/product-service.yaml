@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  namespace: microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: product-service
+  template:
+    metadata:
+      labels:
+        app: product-service
+        version: v1
+    spec:
+      containers:
+      - name: product-service
+        image: product-service:latest # Replace with actual image tag
+        ports:
+        - containerPort: 3003
+        envFrom:
+        - configMapRef:
+            name: microservices-config
+        - secretRef:
+            name: microservices-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-service
+  namespace: microservices
+spec:
+  ports:
+  - name: http
+    port: 3003
+    targetPort: 3003
+  selector:
+    app: product-service
